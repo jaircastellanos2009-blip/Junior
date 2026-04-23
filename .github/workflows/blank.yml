@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>JuniorSweetness - App</title>
+    <link rel="icon" type="image/png" href="CandyIcon.png">
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --primary-bg: #1a1a1a;
+            --accent-color: #2d2d2d;
+            --active-blue: #444;
+            --whatsapp-green: #25D366;
+            --instagram-gradient: linear-gradient(45deg, #f09433, #d62976, #962fbf);
+            --sweet-pink: #ff69b4;
+            --text-color: #f0f0f0;
+            --card-bg: #333333;
+            --modal-bg: #2d2d2d;
+            --price-warning: #ff9800;
+        }
+
+        /* --- ANIMACIONES --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulseGreen {
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+
+        @keyframes pulseWarning {
+            0% { transform: scale(1); background-color: #ff9800; }
+            50% { transform: scale(1.05); background-color: #ff5722; }
+            100% { transform: scale(1); background-color: #ff9800; }
+        }
+
+        @keyframes rotar {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- MODALES Y SIDEBAR --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;  /* Mayor que botones flotantes */
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--modal-bg);
+            color: var(--text-color);
+            width: 90%;
+            max-width: 450px;
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--primary-bg);
+            padding: 12px;
+            border-right: 1px solid #444;
+            position: fixed;
+            height: 100%;
+            box-sizing: border-box;
+            z-index: 100;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            margin-bottom: 4px;
+            border-radius: 25px;
+            cursor: pointer;
+            color: var(--text-color);
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .menu-item:hover { background-color: #444; transform: translateX(5px); }
+        .menu-item.active { background-color: var(--active-blue); transform: translateX(8px); }
+        .menu-icon { margin-right: 15px; font-size: 20px; }
+
+        /* --- CONTENIDO PRINCIPAL --- */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex-grow: 1;
+            padding-bottom: 80px;
+            width: calc(100% - var(--sidebar-width));
+            overflow-x: auto; /* Permite scroll horizontal si es necesario, pero sin romper */
+        }
+
+        header {
+            background-color: var(--accent-color);
+            text-align: center;
+            padding: 20px;
+            color: white;
+            font-size: 2em;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+        }
+
+        /* --- BARRA DE CATEGORÍAS (CON STICKY Y SCROLL HORIZONTAL) --- */
+        .barra-categorias {
+            display: flex;
+            gap: 10px;
+            padding: 15px 30px;
+            background: var(--primary-bg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            justify-content: center;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            white-space: nowrap;
+            flex-wrap: nowrap;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            background-color: var(--primary-bg);
+        }
+        .barra-categorias::-webkit-scrollbar {
+            height: 5px;
+        }
+        .barra-categorias::-webkit-scrollbar-track {
+            background: #444;
+            border-radius: 10px;
+        }
+        .barra-categorias::-webkit-scrollbar-thumb {
+            background: var(--sweet-pink);
+            border-radius: 10px;
+        }
+
+        .btn-cat {
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            white-space: nowrap;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            flex-shrink: 0;
+        }
+        .btn-cat:hover { background: var(--sweet-pink); color: white; }
+        .btn-cat.active {
+            background: var(--sweet-pink);
+            color: white;
+            box-shadow: 0 0 8px rgba(255,105,180,0.5);
+        }
+
+        .categoria-titulo {
+            width: 100%;
+            padding: 10px 30px;
+            margin-top: 20px;
+            color: var(--sweet-pink);
+            font-size: 1.5em;
+            font-weight: bold;
+            border-bottom: 2px solid var(--accent-color);
+            scroll-margin-top: 80px;
+            box-sizing: border-box;
+        }
+
+        .catalogo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .tarjeta-dulce {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            animation: fadeIn 0.6s ease backwards;
+            position: relative;
+        }
+
+        .tarjeta-dulce:hover { 
+            transform: translateY(-10px); 
+            box-shadow: 0 12px 20px rgba(0,0,0,0.3);
+            filter: brightness(1.05);
+        }
+
+        .tarjeta-dulce img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            object-position: center;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            background-color: #222;
+        }
+
+        .tarjeta-dulce.agotado { opacity: 0.7; }
+        .tarjeta-dulce.agotado img { filter: grayscale(1); }
+
+        .price-warning-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #ff9800;
+            color: white;
+            font-size: 0.7em;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 20px;
+            animation: pulseWarning 1.5s infinite;
+            z-index: 10;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .precio {
+            font-size: 1.3em;
+            color: var(--sweet-pink);
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .precio-viejo {
+            text-decoration: line-through;
+            color: #aaa;
+            font-size: 0.8em;
+            margin-right: 8px;
+            font-weight: normal;
+        }
+
+        .estado {
+            padding: 8px;
+            border-radius: 50px;
+            font-weight: bold;
+            color: white;
+            font-size: 0.8em;
+        }
+
+        .disponible { background-color: var(--sweet-pink); }
+        .no-disponible { background-color: #888; }
+
+        .btn-agregar-carrito {
+            background-color: var(--sweet-pink);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn-agregar-carrito:hover {
+            transform: scale(1.02);
+            filter: brightness(1.05);
+        }
+
+        .msg-agotado {
+            background: rgba(255,255,255,0.1);
+            color: #aaa;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        /* --- BOTONES FLOTANTES (CARRITO + REDES) --- */
+        .floating-buttons {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 1500; /* Menor que los modales (2000) para que queden detrás */
+        }
+
+        .btn-flotante {
+            background-color: var(--sweet-pink);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 20px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s;
+            text-decoration: none;
+        }
+        .btn-flotante:hover { transform: scale(1.05); }
+
+        .btn-instagram {
+            background: linear-gradient(45deg, #f09433, #d62976, #962fbf);
+        }
+        .btn-whatsapp {
+            background-color: var(--whatsapp-green);
+        }
+
+        /* --- MODAL CARRITO --- */
+        .carrito-modal-content {
+            background: var(--modal-bg);
+            color: var(--text-color);
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 25px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .carrito-titulo-modal {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--sweet-pink);
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--sweet-pink);
+            padding-bottom: 8px;
+        }
+
+        .carrito-items-modal {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .carrito-item-modal {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .carrito-item-nombre-modal { flex: 2; }
+        .carrito-item-cantidad-modal { 
+            flex: 1; 
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            justify-content: center;
+        }
+        .carrito-item-precio-modal { flex: 1; text-align: right; }
+        .btn-cantidad { background: none; border: none; font-size: 1.2em; cursor: pointer; color: var(--sweet-pink); }
+        .btn-eliminar-modal { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.1em; margin-left: 8px; }
+
+        .carrito-total-modal {
+            font-weight: bold;
+            text-align: right;
+            padding-top: 10px;
+            border-top: 2px solid var(--sweet-pink);
+            margin-top: 10px;
+            font-size: 1.1em;
+        }
+
+        .carrito-nombre-input-modal {
+            width: 100%;
+            padding: 10px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border: 1px solid #555;
+            background: var(--primary-bg);
+            color: var(--text-color);
+            box-sizing: border-box;
+        }
+
+        .btn-enviar-modal {
+            background-color: var(--whatsapp-green);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-vaciar-modal {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        /* --- SECCIONES COMUNES --- */
+        .creator-card {
+            max-width: 600px;
+            margin: 40px auto;
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .creator-img {
+            width: 150px; height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid var(--accent-color);
+            margin-bottom: 20px;
+        }
+
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: fadeIn 0.5s ease; }
+
+        .update-item {
+            text-align: left;
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid var(--sweet-pink);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 15px 15px 0;
+        }
+        .update-version {
+            font-weight: bold;
+            color: var(--sweet-pink);
+            display: block;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+
+        /* --- ESTILOS CALCULADORA --- */
+        .calculadora-container {
+            max-width: 500px;
+            margin: 40px auto;
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .calculadora-pantalla {
+            background: var(--primary-bg);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            text-align: right;
+        }
+        .calculadora-pantalla input {
+            width: 100%;
+            font-size: 2em;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-color);
+            text-align: right;
+            font-weight: bold;
+        }
+        .calculadora-resultado {
+            font-size: 1.5em;
+            color: var(--sweet-pink);
+            margin-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 10px;
+        }
+        .calculadora-botones {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        .calc-btn {
+            background: var(--primary-bg);
+            border: none;
+            padding: 18px;
+            font-size: 1.3em;
+            border-radius: 20px;
+            cursor: pointer;
+            color: var(--text-color);
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+        .calc-btn:hover {
+            transform: scale(0.98);
+            background: var(--sweet-pink);
+            color: white;
+        }
+        .calc-btn-operador { background: var(--sweet-pink); color: white; }
+        .calc-btn-igual {
+            background: var(--whatsapp-green);
+            color: white;
+            grid-column: span 2;
+        }
+        .calc-btn-clear { background: #ff6b6b; color: white; }
+
+        /* --- ESTILOS SECCIÓN MÚSICA (estilo Spotify) --- */
+        .musica-container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .playlist-header {
+            background: linear-gradient(135deg, #1db954, #191414);
+            padding: 30px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .playlist-cover {
+            width: 150px;
+            height: 150px;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .playlist-info h2 {
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        .playlist-info p {
+            color: #ccc;
+            margin: 5px 0 0;
+        }
+
+        .canciones-lista {
+            padding: 20px;
+        }
+
+        .cancion-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            gap: 15px;
+        }
+
+        .cancion-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .cancion-item.active {
+            background: rgba(29,185,84,0.2);
+            border-left: 3px solid #1db954;
+        }
+
+        .cancion-portada {
+            width: 50px;
+            height: 50px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .cancion-info {
+            flex: 1;
+        }
+
+        .cancion-nombre {
+            font-weight: bold;
+        }
+
+        .cancion-artista {
+            font-size: 0.85em;
+            color: #bbb;
+        }
+
+        .reproductor-controls {
+            background: var(--primary-bg);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid #444;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .now-playing {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 180px;
+        }
+
+        .now-playing-img {
+            width: 55px;
+            height: 55px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .now-playing-info {
+            font-size: 0.9em;
+        }
+
+        .controls-buttons {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .ctrl-btn {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.1s;
+        }
+        .ctrl-btn:hover { transform: scale(1.1); color: #1db954; }
+
+        .volume-slider {
+            width: 100px;
+        }
+
+        /* --- MEDIA QUERIES PARA MÓVILES --- */
+        @media (max-width: 768px) {
+            :root {
+                --sidebar-width: 200px;
+            }
+            .sidebar {
+                width: var(--sidebar-width);
+            }
+            .main-content {
+                margin-left: var(--sidebar-width);
+                width: calc(100% - var(--sidebar-width));
+            }
+            .menu-item {
+                padding: 10px 12px;
+                font-size: 0.85rem;
+            }
+            .menu-icon {
+                font-size: 18px;
+                margin-right: 10px;
+            }
+            header {
+                font-size: 1.3em;
+                padding: 15px;
+            }
+            .barra-categorias {
+                padding: 10px 15px;
+                gap: 8px;
+            }
+            .btn-cat {
+                padding: 6px 12px;
+                font-size: 0.75rem;
+            }
+            .categoria-titulo {
+                font-size: 1.2em;
+                padding: 8px 15px;
+            }
+            .catalogo {
+                gap: 15px;
+                padding: 15px;
+            }
+            .tarjeta-dulce {
+                padding: 10px;
+            }
+            .tarjeta-dulce h3 {
+                font-size: 0.95rem;
+            }
+            .precio {
+                font-size: 1em;
+            }
+            .btn-agregar-carrito, .btn-flotante {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+            .floating-buttons {
+                bottom: 15px;
+                left: 15px;
+                gap: 8px;
+            }
+            .creator-card {
+                margin: 20px;
+                padding: 20px;
+            }
+            .calculadora-container {
+                margin: 20px;
+                padding: 20px;
+            }
+            .calc-btn {
+                padding: 12px;
+                font-size: 1rem;
+            }
+            .musica-container {
+                margin: 15px;
+            }
+            .playlist-header {
+                padding: 20px;
+                gap: 15px;
+            }
+            .playlist-cover {
+                width: 100px;
+                height: 100px;
+            }
+            .playlist-info h2 {
+                font-size: 1.3rem;
+            }
+            .cancion-item {
+                padding: 8px 10px;
+            }
+            .cancion-portada {
+                width: 40px;
+                height: 40px;
+            }
+            .cancion-nombre {
+                font-size: 0.85rem;
+            }
+            .reproductor-controls {
+                padding: 12px;
+                gap: 10px;
+            }
+            .now-playing {
+                min-width: 130px;
+                gap: 8px;
+            }
+            .now-playing-img {
+                width: 40px;
+                height: 40px;
+            }
+            .ctrl-btn {
+                font-size: 1.3rem;
+            }
+            .volume-slider {
+                width: 70px;
+            }
+            .modal-content, .carrito-modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .sidebar {
+                width: 160px;
+            }
+            .main-content {
+                margin-left: 160px;
+                width: calc(100% - 160px);
+            }
+            .menu-item {
+                padding: 8px 8px;
+                font-size: 0.75rem;
+            }
+            .catalogo {
+                grid-template-columns: 1fr; /* Una sola columna en móviles muy pequeños */
+            }
+            .floating-buttons {
+                bottom: 10px;
+                left: 10px;
+            }
+            .btn-flotante {
+                padding: 6px 10px;
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Modales -->
+    <div id="priceWarningModal" class="modal-overlay">
+        <div class="modal-content">
+            <span style="font-size: 3rem;">⚠️📈</span>
+            <h2>¡Atención! Subida de precios próxima</h2>
+            <div id="priceWarningContent" style="text-align: left; margin: 20px 0; background: rgba(255,152,0,0.1); padding: 15px; border-radius: 15px;"></div>
+            <button class="btn-update-close" style="background: var(--sweet-pink); color:white; border:none; padding:12px; border-radius:12px; width:100%; cursor:pointer;" onclick="cerrarModalPrecio()">Entendido, gracias</button>
+        </div>
+    </div>
+
+    <div id="updateModal" class="modal-overlay">
+        <div class="modal-content">
+            <span style="font-size: 3rem;">🎁</span>
+            <h2>¡Novedades en JuniorSweetness!</h2>
+            <div style="text-align: left; background: rgba(255,105,180,0.1); padding: 15px; border-radius: 15px; border: 1px dashed var(--sweet-pink); margin-bottom: 20px; max-height: 250px; overflow-y: auto;">
+                <p><b>Versión Actual (22.04.26)</b></p>
+                <ul style="margin: 0; padding-left: 20px; color: var(--text-color);">
+                   <li> <b>Actualizacion 22.04.26!</b></li>
+                        <li> <b>IMPORTANTE PARA USUARIOS DE CELULAR! SI VEN QUE LA PAGINA ESTA COMO DESORDENADA TIENEN QUE ACTIVAR EN LOS 3 PUNTOS DE LA ESQUINA Y BAJAR PARA ABAJO HASTA QUE MIRES UNA OPCION QUE DICE "SITIO PARA COMPUTADOR" Y ASI LA PAGINA RESTAURARA SU ORDEN, ESTO SUCEDE QUE POR LA CANTIDAD DE ELEMENTOS DE LA PAGINA HACE QUE NO SEA FUNCIONABLE PARA LOS USUARIOS DE CELULAR HACIENDO QUE TODO SE DISTORCIONE ASI QUE ATENTOS A ESTO.</b></li>
+                        <li> <b>Reemplazo Del Modo Claro":</b> El modo oscuro ya no se encuentra disponible en la seccion configuracion, ahora el modo oscuro sera el principal color de la pagina, esto por decision de algunos usuarios y tambien para que no dañen su vista si algun dado caso se encuentran a oscuras. </li>
+                        <li> <b>Cambios En La Seccion Encargos</b> se agrego el carrito, ahora ya puedes elejir mas de un solo dulce sin mandar un monton de mensaje por cada dulce al whatsapp, ademas de tambien que te da el total como tambien seleccionar la cantidad deseada y poder vaciar el carrito si en un caso cambias de opinion</li>
+                        <li> <b>Categorias</b> Ahora los dulces se dividen por categorias, para ya tenerse una idea de que tipo de dulce estan comprando.</li>
+                        <li> <b>Aviso Anticipado</b> Ahora cuando habran la pagina es posible que les salga un anuncio de subida de precio en cierto dulce dando una semana de anticipacion antes que suban. Yo no subo los precios la inflacion lo hace no me culpes.</li>
+                        <li> <b>Remplazo Del Boton De Musica</b> Se elimino el boton de musica que apareciera abajo de la pagina ahora se remplazo a una nueva seccion "Musica". IMPORTANTE! la musica disponible dentro de la pagina son musicas de mis gustos por si alguno tiene el mismo gusto pues estamos a mano y tambien para que tenga ambiente la pagina. Se agrega mas musica en futuras actualizaciones por ahora se agregaron 3 musicas nuevas.</li>
+                        <li> <b>Seccion Calculadora</b> Ya puedes confirmar tus compras por medio de la calculadora, creeme en algun momento lo utilizaras hasta para un examen.</li>
+                        <li> <b>Cambios En La Interfaz</b> Los botones disponible y no disponible en la seccion catalogo cambiaron de color tanto tambien en la seccion encargos</li>
+                        <li> <b>Redes Sociales</b> Ya puedes visitar mi cuenta principal de instagram tanto whatsapp si en algun caso necesitaras ayuda de algo.</li>
+                        <li> <b>No Hay Configuracion</b> PROXIMAMENTE! </li>
+                </ul>
+            </div>
+            <button class="btn-update-close" style="background: var(--sweet-pink); color:white; border:none; padding:12px; border-radius:12px; width:100%; cursor:pointer;" onclick="closeModal()">¡Genial, gracias!</button>
+            <button style="background:none; border:none; color:#999; text-decoration:underline; margin-top:15px; cursor:pointer;" onclick="markAsSeen()">No mostrar de nuevo</button>
+        </div>
+    </div>
+
+    <div id="carritoModal" class="modal-overlay">
+        <div class="carrito-modal-content">
+            <div class="carrito-titulo-modal">🛒 Mi Carrito</div>
+            <div id="carritoItemsModal" class="carrito-items-modal"></div>
+            <div id="carritoTotalModal" class="carrito-total-modal">Total: L. 0.00</div>
+            <input type="text" id="nombreClienteModal" class="carrito-nombre-input-modal" placeholder="Tu nombre *">
+            <button class="btn-enviar-modal" onclick="enviarPedidoWhatsApp()">📩 Enviar Pedido por WhatsApp</button>
+            <button class="btn-vaciar-modal" onclick="vaciarCarrito()">🗑️ Vaciar Carrito</button>
+            <button style="margin-top: 10px; background: #999; color:white; border:none; padding:8px; border-radius:8px; width:100%; cursor:pointer;" onclick="cerrarModalCarrito()">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div style="padding: 20px; font-weight: bold; font-size: 1.2em; color: var(--sweet-pink);">🍭 JuniorSweetness</div>
+        <div class="menu-item active" onclick="showView('catalogo-view', this)"><span class="menu-icon">🏠</span> Inicio (Catálogo)</div>
+        <div class="menu-item" onclick="showView('encargos-view', this)"><span class="menu-icon">📩</span> Encargos</div>
+        <div class="menu-item" onclick="showView('calculadora-view', this)"><span class="menu-icon">🧮</span> Calculadora</div>
+        <div class="menu-item" onclick="showView('musica-view', this)"><span class="menu-icon">🎵</span> Música</div>
+        <div class="menu-item" onclick="showView('updates-view', this)"><span class="menu-icon">✨</span> Historial Actualizaciones</div>
+        <div class="menu-item" onclick="showView('creador-view', this)"><span class="menu-icon">👤</span> Sobre el Creador</div>
+        <div class="menu-item" onclick="showView('politicas-view', this)"><span class="menu-icon">⚖️</span> Reglas y Condiciones</div>
+        <div class="menu-item" onclick="showView('config-view', this)"><span class="menu-icon">⚙️</span> Configuración</div>
+    </div>
+
+    <div class="main-content">
+        <!-- Catálogo -->
+        <section id="catalogo-view" class="view-section active">
+            <header>🍬 Catálogo Dulcero 🍭</header>
+            <div id="cats-catalogo" class="barra-categorias"></div>
+            <div id="secciones-catalogo"></div> 
+        </section>
+
+        <!-- Encargos -->
+        <section id="encargos-view" class="view-section">
+            <header>📝 Encargos Dulceros 🛒</header>
+            <div id="cats-encargos" class="barra-categorias"></div>
+            <div id="secciones-encargos"></div> 
+        </section>
+
+        <!-- Calculadora -->
+        <section id="calculadora-view" class="view-section">
+            <header>🧮 Calculadora Dulcera 🧮</header>
+            <div class="calculadora-container">
+                <div class="calculadora-pantalla">
+                    <input type="text" id="calcDisplay" value="0" readonly>
+                    <div class="calculadora-resultado" id="calcResultado"></div>
+                </div>
+                <div class="calculadora-botones">
+                    <button class="calc-btn calc-btn-clear" onclick="calcClear()">AC</button>
+                    <button class="calc-btn" onclick="calcDelete()">⌫</button>
+                    <button class="calc-btn calc-btn-operador" onclick="calcOperador('%')">%</button>
+                    <button class="calc-btn calc-btn-operador" onclick="calcOperador('/')">÷</button>
+                    <button class="calc-btn" onclick="calcNumero('7')">7</button>
+                    <button class="calc-btn" onclick="calcNumero('8')">8</button>
+                    <button class="calc-btn" onclick="calcNumero('9')">9</button>
+                    <button class="calc-btn calc-btn-operador" onclick="calcOperador('*')">×</button>
+                    <button class="calc-btn" onclick="calcNumero('4')">4</button>
+                    <button class="calc-btn" onclick="calcNumero('5')">5</button>
+                    <button class="calc-btn" onclick="calcNumero('6')">6</button>
+                    <button class="calc-btn calc-btn-operador" onclick="calcOperador('-')">-</button>
+                    <button class="calc-btn" onclick="calcNumero('1')">1</button>
+                    <button class="calc-btn" onclick="calcNumero('2')">2</button>
+                    <button class="calc-btn" onclick="calcNumero('3')">3</button>
+                    <button class="calc-btn calc-btn-operador" onclick="calcOperador('+')">+</button>
+                    <button class="calc-btn" onclick="calcNumero('0')">0</button>
+                    <button class="calc-btn" onclick="calcNumero('.')">.</button>
+                    <button class="calc-btn calc-btn-igual" onclick="calcularResultado()">=</button>
+                </div>
+                <div style="margin-top: 20px; text-align: center; font-size: 0.8em; opacity: 0.7;">💡 Usa esta calculadora para sumar tus compras de dulces</div>
+            </div>
+        </section>
+
+        <!-- Nueva sección Música estilo Spotify -->
+        <section id="musica-view" class="view-section">
+            <header>🎵 Música Dulcera 🎧</header>
+            <div class="musica-container">
+                <div class="playlist-header">
+                    <img id="playlistCover" class="playlist-cover" src="Prince Royce.jpg" alt="Playlist">
+                    <div class="playlist-info">
+                        <h2>Junior´s Hits</h2>
+                        <p>Lista de reproducción • Varios artistas</p>
+                    </div>
+                </div>
+                <div class="canciones-lista" id="listaCanciones"></div>
+                <div class="reproductor-controls">
+                    <div class="now-playing">
+                        <img id="nowPlayingImg" class="now-playing-img" src="Prince Royce.jpg" alt="Now playing">
+                        <div class="now-playing-info">
+                            <div id="nowPlayingName">Selecciona una canción</div>
+                            <div id="nowPlayingArtist" style="font-size: 0.8em; color:#bbb;">Prince Royce</div>
+                        </div>
+                    </div>
+                    <div class="controls-buttons">
+                        <button id="btnPrevMusic" class="ctrl-btn">⏮️</button>
+                        <button id="playPauseMusic" class="ctrl-btn">▶️</button>
+                        <button id="btnNextMusic" class="ctrl-btn">⏭️</button>
+                    </div>
+                    <div>
+                        <input type="range" id="volumeSlider" class="volume-slider" min="0" max="1" step="0.01" value="0.7">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Historial de Actualizaciones (reorganizado) -->
+        <section id="updates-view" class="view-section">
+            <header>✨ Historial de Cambios ✨</header>
+            <div class="creator-card" style="text-align: left;">
+                <!-- Nueva versión actual 22.04.26 -->
+                <div class="update-item">
+                    <span class="update-version">🚀 Versión 22.04.26 (Actual)</span>
+                    <ul style="padding-left: 20px;">
+                        <li> <b>Actualizacion 22.04.26!</b></li>
+                        <li> <b>Reemplazo Del Modo Claro":</b> El modo oscuro ya no se encuentra disponible en la seccion configuracion, ahora el modo oscuro sera el principal color de la pagina, esto por decision de algunos usuarios y tambien para que no dañen su vista si algun dado caso se encuentran a oscuras. </li>
+                        <li> <b>Cambios En La Seccion Encargos</b> se agrego el carrito, ahora ya puedes elejir mas de un solo dulce sin mandar un monton de mensaje por cada dulce al whatsapp, ademas de tambien que te da el total como tambien seleccionar la cantidad deseada y poder vaciar el carrito si en un caso cambias de opinion</li>
+                        <li> <b>Categorias</b> Ahora los dulces se dividen por categorias, para ya tenerse una idea de que tipo de dulce estan comprando.</li>
+                        <li> <b>Aviso Anticipado</b> Ahora cuando habran la pagina es posible que les salga un anuncio de subida de precio en cierto dulce dando una semana de anticipacion antes que suban. Yo no subo los precios la inflacion lo hace no me culpes.</li>
+                        <li> <b>Remplazo Del Boton De Musica</b> Se elimino el boton de musica que apareciera abajo de la pagina ahora se remplazo a una nueva seccion "Musica". IMPORTANTE! la musica disponible dentro de la pagina son musicas de mis gustos por si alguno tiene el mismo gusto pues estamos a mano y tambien para que tenga ambiente la pagina. Se agrega mas musica en futuras actualizaciones por ahora se agregaron 3 musicas nuevas.</li>
+                        <li> <b>Seccion Calculadora</b> Ya puedes confirmar tus compras por medio de la calculadora, creeme en algun momento lo utilizaras hasta para un examen.</li>
+                        <li> <b>Cambios En La Interfaz</b> Los botones disponible y no disponible en la seccion catalogo cambiaron de color tanto tambien en la seccion encargos</li>
+                        <li> <b>Redes Sociales</b> Ya puedes visitar mi cuenta principal de instagram tanto whatsapp si en algun caso necesitaras ayuda de algo.</li>
+                        <li> <b>No Hay Configuracion</b> PROXIMAMENTE! </li>
+                    </ul>
+                </div>
+                <!-- Versión anterior 16.04.26 -->
+                <div class="update-item" style="border-left-color: #888; opacity: 0.8;">
+                    <span class="update-version" style="color: #aaa;">🔧 Versión 16.04.26 (Anterior)</span>
+                    <ul style="padding-left: 20px;">
+                        <li> <b>Actualizacion 16.04.26!</b></li>
+                        <li> <b>Seccion "Configuracion":</b>Se agrego las configuraciones, proximamente habra mas personalizacion</li>
+                        <li> <b>Modo Oscuro:</b>Se agrego dentro de la seccion configuracion el modo oscuro, Se quedaban ciegos cuando miraban el catalogo a oscuras</li>
+                        <li> <b>Sube y Baja:</b>Ahora se puede visionar los precios anteriores a con los precios de ahora si suben o bajan el precio</li>
+                        <li> <b>Encargo Baneado:</b>Ahora los dulces que no esten disponibles en la seccion encargos se desabilitara el encargo de ese dulce no disponible, se volvera a reabilitar hasta que este disponible</li>
+                        <li> <b>Historial Actualizaciones:</b> Ya puedes ver las versiones anteriores con las actuales </li>
+                        <li> <b>Calculadora:</b> Nueva sección con calculadora para sumar tus compras.</li>
+                    </ul>
+                </div>
+                <!-- Versión 12.04.26 -->
+                <div class="update-item" style="border-left-color: #888; opacity: 0.8;">
+                    <span class="update-version" style="color: #aaa;">🔧 Versión 12.04.26</span>
+                    <ul style="padding-left: 20px;">
+                        <li> <b>Actualizacion Vers. 12.04.26!</b></li>
+                        <li> <b>Sección Creador:</b> Ya puedes conocer un poco del creador en la pestaña "Sobre el Creador"</li>
+                        <li> <b>Nuevos Dulces:</b> Actualizamos el Catalogo de Dulces.</li>
+                        <li> <b>Mejoras De Interfaz:</b> Ahora las secciones Catalogo y Encargos estan dividos para una mejor navegacion y se agregaron pequeñas animaciones.</li>
+                        <li> <b>Anuncio De Actualizaciones:</b> Ahora la página anuncia las actualizaciones como cambios en los precios, agregacion de nuevos productos y mejora de la pagina.</li>
+                        <li> <b>Aumento De Precios:</b> Los Crayones De Uva y Fresa aumentaron su precio  </li>
+                        <li> <b>Recarga De Dulces:</b> Algunos dulces vuelven a estar disponibles.</li>
+                        <li> <b>Musica? (Random) :</b> Musica en un catalogo de dulce?</li>
+                        <li> <b>Reglas y Condiciones :</b> Ya pueden saber un poco de las condiciones que necesito que sepan de JuniorSweetness</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Creador -->
+        <section id="creador-view" class="view-section">
+            <header>👤 Conóceme 👤</header>
+            <div class="creator-card">
+                <img src="JR.jpeg" alt="Jair Reyes" class="creator-img" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'">
+                <h2>Jair Reyes</h2>
+                <p style="color: var(--sweet-pink);">Creador de JuniorSweetness</p>
+                <hr style="width: 50px; border: 1px solid var(--accent-color); margin: 20px auto;">
+                <p>   ¡Hola! Soy Jair, el creador detrás de la pagina y pequeño emprendimiento de <b>JuniorSweetness</b>. Tengo 17 años, mis pasatiempos es el arte digital tanto tradicional (Por veces) y interes en el doblaje de voz y si me preguntan ¿como es que hice esta pagina? bueno, para hacerles sinceros esto fue con un poco ayuda aparte, yo me encargue en la modificacion en algunas cosas, como cambios de color en la interfaz y agregacion de imagenes y precios, ya que yo no tengo mucha experiencia en lo que es la programacion aunque poco a poco ire aprendiendo. Gracias a toda la gente que me ha apoyado en comprar dulces hago lo posible por traerles mas productos y que ustedes degusten otros dulces, y no siempre probar los mismos dulces de la cafeteria.</p>
+                <div style="margin-top: 30px; color: #888;">📍 San Pedro Sula, Honduras</div>
+            </div>
+        </section>
+
+        <!-- Políticas -->
+        <section id="politicas-view" class="view-section">
+            <header>⚖️ Condiciones ⚖️</header>
+            <div class="creator-card" style="text-align: left;">
+                <h3 style="color: var(--sweet-pink);">Condiciones de JuniorSweetness</h3>
+                <ul><li> Al momento de pedir que por favor no sea durante el tiempo de clases, las entregas pueden ser en recreo o salida.  </li>
+                    <li> Por favor ser discreto al momento de comprarme, en un mal descuido de verme un maestro y el emprendimiento tendra problemas y el creador tambien</li>
+                    <li> Los dulces marcados como "No Disponible" pueden tardar 1 o 2 semanas en surtirse</li>
+                    <li> No me hago responsable por decomiso de dulces durante clases</li>
+                    <li> Los dulces pueden cambiar de precio, Atento a las novedades de las actualizaciones</li>
+                    <li> Para una mejor entrega, te recomendamos pedir los dulces 1 dia antes para el siguiente dia ser recibido en la seccion "Encargos"</li></ul>
+        </section>
+
+        <!-- Configuración -->
+        <section id="config-view" class="view-section">
+            <header>⚙️ Configuración ⚙️</header>
+            <div class="creator-card">
+                <h3>Personalización</h3>
+                <p>PROXIMAMENTE!</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Botones flotantes: carrito + redes sociales (con logos mejorados) -->
+    <div class="floating-buttons">
+        <button class="btn-flotante" onclick="abrirModalCarrito()">
+            🛒 Ver Carrito (<span id="carritoContador">0</span>)
+        </button>
+        <a href="https://www.instagram.com/jr.63e/" target="_blank" class="btn-flotante btn-instagram">
+            📸 Instagram
+        </a>
+        <a href="https://wa.me/50432089962" target="_blank" class="btn-flotante btn-whatsapp">
+            📱 WhatsApp
+        </a>
+    </div>
+
+    <audio id="miMusica">
+        <source id="fuenteAudio" src="La Carretera .mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const APP_VERSION = "22.04.26";  // Actualizada a la nueva versión
+        const dulces = [
+            { nombre: "Pachicletas Fuego", precio: "10.00", img: "Pachicletas Fuego.jpeg", disponible: true, categoria: "🔥 Picante" },
+            { nombre: "Pachicletas Normal", precio: "10.00", img: "Pachicleta Normal.jpeg", disponible: true, categoria: "🍭 Dulces" },
+            { nombre: "Acid Pogo", precio: "2.00", img: "Acid Pogo.jpeg", disponible: true, categoria: "🍋 Ácido" },
+            { nombre: "Revolcones", precio: "2.00", img: "Revolcones.jpeg", disponible: true, categoria: "🍋 Ácido" },
+            { nombre: "Alkas Uva", precio: "2.00", img: "Alka Morada.jpeg", disponible: true, categoria: "🌿 Mentol" },
+            { nombre: "Alkas Eucalipto", precio: "2.00", img: "Alka Negra.jpeg", disponible: true, categoria: "🌿 Mentol" },
+            { nombre: "BonBonBum Menta", precio: "3.00", img: "Bonbonbum Clever.jpeg", disponible: false, categoria: "🌿 Mentol" },
+            { nombre: "Chiclines Moroche", precio: "2.00", img: "Chiclin Moreche.jpeg", disponible: true, categoria: "🍭 Dulces" },
+            { nombre: "Crayon Uva", precio: "17.00", precioAnterior: "", img: "Crayon Uva.jpeg", disponible: false, categoria: "🍭 Dulces" },
+            { nombre: "Crayon Fresa", precio: "17.00", precioAnterior: "", img: "Crayon Fresa.jpeg", disponible: false, categoria: "🍭 Dulces" },
+            { nombre: "Cinta Arcoiris", precio: "4.00", img: "Cinta Arcoiris.jpeg", disponible: false, categoria: "🍭 Dulces" },
+            { nombre: "Bolygoma Uva", precio: "6.00", img: "Bolygoma Uva.jpeg", disponible: false, categoria: "🍭 Dulces" },
+            { nombre: "Gelatinas", precio: "2.00", img: "Gelatinas.jpeg", disponible: false, categoria: "🍭 Dulces" },
+            { nombre: "Lucas Sandia", precio: "20.00", img: "Lucas Sandia.jpeg", disponible: false, categoria: "🔥 Picante" },
+            { nombre: "Lucas Tamarindo", precio: "20.00", img: "Lucas Tamarindo.jpeg", disponible: false, categoria: "🔥 Picante"},
+            { nombre: "Zombies", precio: "2.00", img: "Zombies.jpeg", disponible: true, categoria: "🍋 Ácido" },
+            { nombre: "BonBonBum Sandia", precio: "3.00", img: "BonBonBum Sandia.jpeg", disponible: true, categoria: "🍭 Dulces" },
+            { nombre: "Raqueta Enchilada", precio: "8.00", img: "Raqueta Enchilada.jpeg", disponible: true, categoria: "🔥 Picante" },
+            { nombre: "Bolygoma Mango", precio: "6.00", img: "Bolygoma Mango.jpeg", disponible: false, categoria: "🔥 Picante" },
+        ];
+
+        // Aumentos de precio
+        const aumentosProgramados = [
+            { nombre: "Lucas Tamarindo", fechaAumento: "2026-04-27", nuevoPrecio: 25.00, precioActual: 20.00 },
+            { nombre: "Lucas Sandia", fechaAumento: "2026-04-27", nuevoPrecio: 25.00, precioActual: 20.00 }
+        ];
+
+        function diasHasta(fechaString) {
+            const hoy = new Date(); hoy.setHours(0,0,0,0);
+            const fecha = new Date(fechaString); fecha.setHours(0,0,0,0);
+            return Math.ceil((fecha - hoy) / (1000*60*60*24));
+        }
+
+        function obtenerAumentosProximos() {
+            return aumentosProgramados.filter(a => {
+                const dias = diasHasta(a.fechaAumento);
+                return dias <= 7 && dias >= 0;
+            });
+        }
+
+        let notificacionPrecioMostrada = false;
+        function mostrarNotificacionAumento() {
+            if (notificacionPrecioMostrada) return;
+            const aumentos = obtenerAumentosProximos();
+            if (aumentos.length === 0) return;
+            let html = `<p>📢 <strong>¡Aviso importante!</strong> Los siguientes productos subirán de precio en los próximos días:</p><ul>`;
+            aumentos.forEach(a => {
+                const dias = diasHasta(a.fechaAumento);
+                let msgDias = dias === 0 ? "¡HOY!" : dias === 1 ? "mañana" : `en ${dias} días`;
+                html += `<li><strong>${a.nombre}</strong>: de L. ${a.precioActual.toFixed(2)} a L. ${a.nuevoPrecio.toFixed(2)} (${msgDias})</li>`;
+            });
+            html += `</ul><p>⚠️ Aprovecha para hacer tus encargos antes del aumento. Para la gente que compro antes que se acabara, tienen suerte por esta vez.</p>`;
+            document.getElementById('priceWarningContent').innerHTML = html;
+            document.getElementById('priceWarningModal').style.display = 'flex';
+            notificacionPrecioMostrada = true;
+        }
+        function cerrarModalPrecio() { document.getElementById('priceWarningModal').style.display = 'none'; }
+        function obtenerInfoAumento(nombre) { return aumentosProgramados.find(a => a.nombre === nombre); }
+
+        // Carrito
+        let carrito = [];
+        let nombreCliente = "";
+
+        // Música
+        const playlist = [
+            { archivo: "reggaeton lento.mp3", portada: "CNCO.jpg", nombre: "Reggaeton Lento", artista: "CNCO" },
+            { archivo: "subeme la radio.mp3", portada: "Enrique Iglesias.jpg", nombre: "Subeme La Radio", artista: "Enrique Iglesias" },
+            { archivo: "te dijeron.mp3", portada: "Plan B.jpg", nombre: "Te Dijeron", artista: "Plan B" },
+            { archivo: "La Carretera .mp3", portada: "Prince Royce.jpg", nombre: "La Carretera", artista: "Prince Royce" },
+            { archivo: "Te Robaré.mp3", portada: "Prince Royce.jpg", nombre: "Te Robaré", artista: "Prince Royce" },
+            { archivo: "Rechazame .mp3", portada: "Prince Royce.jpg", nombre: "Recházame", artista: "Prince Royce" }
+        ];
+        let currentTrack = 0;
+        const audio = document.getElementById('miMusica');
+        const playPauseBtn = document.getElementById('playPauseMusic');
+        const prevBtn = document.getElementById('btnPrevMusic');
+        const nextBtn = document.getElementById('btnNextMusic');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const nowPlayingImg = document.getElementById('nowPlayingImg');
+        const nowPlayingName = document.getElementById('nowPlayingName');
+        const nowPlayingArtist = document.getElementById('nowPlayingArtist');
+        const playlistCover = document.getElementById('playlistCover');
+
+        function loadTrack(index) {
+            const track = playlist[index];
+            document.getElementById('fuenteAudio').src = track.archivo;
+            nowPlayingImg.src = track.portada;
+            nowPlayingName.innerText = track.nombre;
+            nowPlayingArtist.innerText = track.artista;
+            playlistCover.src = track.portada;
+            audio.load();
+            audio.play().then(() => {
+                playPauseBtn.innerHTML = '⏸️';
+            }).catch(() => {});
+            highlightActiveTrack(index);
+        }
+
+        function highlightActiveTrack(index) {
+            const items = document.querySelectorAll('.cancion-item');
+            items.forEach((item, i) => {
+                if (i === index) item.classList.add('active');
+                else item.classList.remove('active');
+            });
+        }
+
+        function renderPlaylist() {
+            const container = document.getElementById('listaCanciones');
+            container.innerHTML = '';
+            playlist.forEach((track, idx) => {
+                const div = document.createElement('div');
+                div.className = 'cancion-item';
+                if (idx === currentTrack) div.classList.add('active');
+                div.innerHTML = `
+                    <img class="cancion-portada" src="${track.portada}" alt="portada">
+                    <div class="cancion-info">
+                        <div class="cancion-nombre">${track.nombre}</div>
+                        <div class="cancion-artista">${track.artista}</div>
+                    </div>
+                `;
+                div.onclick = () => {
+                    currentTrack = idx;
+                    loadTrack(currentTrack);
+                };
+                container.appendChild(div);
+            });
+        }
+
+        function togglePlayPause() {
+            if (audio.paused) {
+                audio.play();
+                playPauseBtn.innerHTML = '⏸️';
+            } else {
+                audio.pause();
+                playPauseBtn.innerHTML = '▶️';
+            }
+        }
+
+        function nextTrack() {
+            currentTrack = (currentTrack + 1) % playlist.length;
+            loadTrack(currentTrack);
+        }
+
+        function prevTrack() {
+            currentTrack = (currentTrack - 1 + playlist.length) % playlist.length;
+            loadTrack(currentTrack);
+        }
+
+        audio.addEventListener('ended', () => nextTrack());
+        audio.volume = 0.7;
+        volumeSlider.addEventListener('input', (e) => { audio.volume = e.target.value; });
+
+        // Inicializar música
+        renderPlaylist();
+        loadTrack(0);
+        playPauseBtn.onclick = togglePlayPause;
+        nextBtn.onclick = nextTrack;
+        prevBtn.onclick = prevTrack;
+
+        // Funciones comunes
+        window.onload = function() {
+            if (localStorage.getItem("juniorSweetnessSeenVersion") !== APP_VERSION) {
+                document.getElementById("updateModal").style.display = "flex";
+            }
+            renderDulces();
+            actualizarContadorCarrito();
+            mostrarNotificacionAumento();
+        };
+        function closeModal() { document.getElementById("updateModal").style.display = "none"; }
+        function markAsSeen() { localStorage.setItem("juniorSweetnessSeenVersion", APP_VERSION); closeModal(); }
+
+        function showView(viewId, element) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            element.classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function scrollToCat(catName, view) {
+            const id = `cat-${view}-${catName.replace(/\s+/g, '')}`;
+            const target = document.getElementById(id);
+            if(target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            let barra = null;
+            if (view === 'c') barra = document.getElementById('cats-catalogo');
+            else barra = document.getElementById('cats-encargos');
+            
+            if (barra) {
+                const botones = barra.querySelectorAll('.btn-cat');
+                for (let btn of botones) {
+                    if (btn.innerText === catName) {
+                        botones.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        const barraRect = barra.getBoundingClientRect();
+                        const btnRect = btn.getBoundingClientRect();
+                        const scrollLeft = btn.offsetLeft - (barraRect.width / 2) + (btnRect.width / 2);
+                        barra.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+                        break;
+                    }
+                }
+            }
+        }
+
+        function agregarAlCarrito(nombre, precio) {
+            const existente = carrito.find(item => item.nombre === nombre);
+            if (existente) existente.cantidad++;
+            else carrito.push({ nombre, precio: parseFloat(precio), cantidad: 1 });
+            actualizarContadorCarrito();
+            actualizarModalCarrito();
+            mostrarNotificacion(`✓ ${nombre} agregado al carrito`);
+        }
+        function eliminarDelCarrito(index) { carrito.splice(index,1); actualizarContadorCarrito(); actualizarModalCarrito(); }
+        function actualizarCantidad(index, nueva) { if (nueva<=0) eliminarDelCarrito(index); else { carrito[index].cantidad = nueva; actualizarContadorCarrito(); actualizarModalCarrito(); } }
+        function calcularTotal() { return carrito.reduce((t,i)=> t + (i.precio*i.cantidad),0); }
+        function vaciarCarrito() { if(confirm("¿Vaciar carrito?")){ carrito=[]; actualizarContadorCarrito(); actualizarModalCarrito(); mostrarNotificacion("Carrito vaciado"); } }
+        function enviarPedidoWhatsApp() {
+            const nombre = document.getElementById('nombreClienteModal').value.trim();
+            if(carrito.length===0) { alert("Carrito vacío"); return; }
+            if(!nombre) { alert("Escribe tu nombre"); return; }
+            let msg = `¡Hola JR! 🍬%0A%0A📝 *NUEVO PEDIDO*%0A👤 *Cliente:* ${nombre}%0A%0A📦 *Mi pedido:*%0A`;
+            carrito.forEach(i=>{ msg += `• ${i.cantidad} x ${i.nombre} = L. ${(i.precio*i.cantidad).toFixed(2)}%0A`; });
+            msg += `%0A💰 *Total: L. ${calcularTotal().toFixed(2)}*%0A%0A🙏 ¡Gracias!`;
+            window.open(`https://wa.me/50432089962?text=${msg}`, '_blank');
+        }
+        function actualizarContadorCarrito() { document.getElementById('carritoContador').innerText = carrito.reduce((s,i)=>s+i.cantidad,0); }
+        function actualizarModalCarrito() {
+            const container = document.getElementById('carritoItemsModal');
+            const totalSpan = document.getElementById('carritoTotalModal');
+            if(carrito.length===0) { container.innerHTML='<div style="text-align:center; padding:20px;">🍬 Vacío</div>'; totalSpan.innerText='Total: L. 0.00'; return; }
+            let html='';
+            carrito.forEach((item,idx)=>{
+                html+=`<div class="carrito-item-modal"><span class="carrito-item-nombre-modal">${item.nombre}</span><div class="carrito-item-cantidad-modal"><button class="btn-cantidad" onclick="actualizarCantidad(${idx},${item.cantidad-1})">➖</button>${item.cantidad}<button class="btn-cantidad" onclick="actualizarCantidad(${idx},${item.cantidad+1})">➕</button></div><span class="carrito-item-precio-modal">L. ${(item.precio*item.cantidad).toFixed(2)}</span><button class="btn-eliminar-modal" onclick="eliminarDelCarrito(${idx})">🗑️</button></div>`;
+            });
+            container.innerHTML=html;
+            totalSpan.innerText=`Total: L. ${calcularTotal().toFixed(2)}`;
+        }
+        function abrirModalCarrito() { actualizarModalCarrito(); document.getElementById('carritoModal').style.display='flex'; const inp=document.getElementById('nombreClienteModal'); if(inp) inp.value=nombreCliente; inp.addEventListener('input',(e)=>{nombreCliente=e.target.value;}); }
+        function cerrarModalCarrito() { document.getElementById('carritoModal').style.display='none'; }
+        function mostrarNotificacion(msg) {
+            const notif = document.createElement('div');
+            notif.textContent=msg;
+            notif.style.cssText=`position:fixed; bottom:100px; right:20px; background:var(--whatsapp-green); color:white; padding:12px 20px; border-radius:25px; z-index:10001; animation:fadeIn 0.3s;`;
+            document.body.appendChild(notif);
+            setTimeout(()=>notif.remove(),2500);
+        }
+
+        function renderDulces() {
+            const containerCatalogo = document.getElementById('secciones-catalogo');
+            const containerEncargos = document.getElementById('secciones-encargos');
+            const barCatCatalogo = document.getElementById('cats-catalogo');
+            const barCatEncargos = document.getElementById('cats-encargos');
+            containerCatalogo.innerHTML = ""; containerEncargos.innerHTML = "";
+            barCatCatalogo.innerHTML = ""; barCatEncargos.innerHTML = "";
+            const categorias = [...new Set(dulces.map(d => d.categoria))];
+            categorias.forEach(cat => {
+                barCatCatalogo.innerHTML += `<button class="btn-cat" onclick="scrollToCat('${cat}', 'c')">${cat}</button>`;
+                barCatEncargos.innerHTML += `<button class="btn-cat" onclick="scrollToCat('${cat}', 'e')">${cat}</button>`;
+                const titCat1 = document.createElement('div'); titCat1.className='categoria-titulo'; titCat1.id=`cat-c-${cat.replace(/\s+/g,'')}`; titCat1.innerText=cat; containerCatalogo.appendChild(titCat1);
+                const grid1 = document.createElement('div'); grid1.className='catalogo'; containerCatalogo.appendChild(grid1);
+                const titCat2 = document.createElement('div'); titCat2.className='categoria-titulo'; titCat2.id=`cat-e-${cat.replace(/\s+/g,'')}`; titCat2.innerText=cat; containerEncargos.appendChild(titCat2);
+                const grid2 = document.createElement('div'); grid2.className='catalogo'; containerEncargos.appendChild(grid2);
+                const filtrados = dulces.filter(d => d.categoria === cat);
+                filtrados.forEach((d,i) => {
+                    const delay = i*0.05;
+                    let htmlPrecio = d.precioAnterior ? `<span class="precio-viejo">L. ${d.precioAnterior}</span> L. ${d.precio}` : `L. ${d.precio}`;
+                    const aumento = obtenerInfoAumento(d.nombre);
+                    let badge = '';
+                    if(aumento) { const dias = diasHasta(aumento.fechaAumento); if(dias>=0 && dias<=7) badge = `<div class="price-warning-badge">⚠️ Subirá a L. ${aumento.nuevoPrecio.toFixed(2)} en ${dias===0?'hoy':dias===1?'1 día':`${dias} días`}</div>`; }
+                    grid1.innerHTML += `<div class="tarjeta-dulce" style="animation-delay:${delay}s">${badge}<img src="${d.img}" onerror="this.style.display='none'"><h3>${d.nombre}</h3><p class="precio">${htmlPrecio}</p><div class="estado ${d.disponible?'disponible':'no-disponible'}">${d.disponible?'✅ Disponible':'❌ No Disponible'}</div></div>`;
+                    let control = d.disponible ? `<button class="btn-agregar-carrito" onclick="agregarAlCarrito('${d.nombre.replace(/'/g,"\\'")}',${d.precio})">🛒 Agregar al Carrito</button>` : `<div class="msg-agotado">🚫 Agotado</div>`;
+                    grid2.innerHTML += `<div class="tarjeta-dulce ${d.disponible?'':'agotado'}" style="animation-delay:${delay}s">${badge}<img src="${d.img}" onerror="this.style.display='none'"><h3>${d.nombre}</h3><p class="precio">${htmlPrecio}</p>${control}</div>`;
+                });
+            });
+            const firstBtnCat = barCatCatalogo.querySelector('.btn-cat');
+            if (firstBtnCat) firstBtnCat.classList.add('active');
+            const firstBtnEnc = barCatEncargos.querySelector('.btn-cat');
+            if (firstBtnEnc) firstBtnEnc.classList.add('active');
+        }
+
+        // Calculadora
+        let calcDisplay = document.getElementById('calcDisplay');
+        let calcResultado = document.getElementById('calcResultado');
+        let currentExpression = '', lastResult = '';
+        function calcNumero(val) { if(currentExpression==='0' && val!=='.') currentExpression=val; else currentExpression+=val; calcDisplay.value=currentExpression; }
+        function calcOperador(op) { if(currentExpression==='' && lastResult!=='') currentExpression=lastResult+op; else if(currentExpression!=='') currentExpression+=op; calcDisplay.value=currentExpression; }
+        function calcularResultado() { try { let expr = currentExpression.replace(/×/g,'*').replace(/÷/g,'/'); let res = eval(expr); if(isNaN(res)||!isFinite(res)) throw new Error(); res = Math.round(res*100)/100; calcResultado.innerHTML=`= ${res}`; lastResult=res.toString(); currentExpression=res.toString(); calcDisplay.value=currentExpression; } catch(e) { calcResultado.innerHTML='= Error'; currentExpression=''; calcDisplay.value='Error'; setTimeout(()=>{ if(calcDisplay.value==='Error') calcClear(); },1500); } }
+        function calcClear() { currentExpression=''; lastResult=''; calcDisplay.value='0'; calcResultado.innerHTML=''; }
+        function calcDelete() { if(currentExpression.length>0) { currentExpression=currentExpression.slice(0,-1); if(currentExpression==='') currentExpression='0'; calcDisplay.value=currentExpression; } else calcDisplay.value='0'; }
+    </script>
+</body>
+</html>
